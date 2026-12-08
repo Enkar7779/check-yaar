@@ -1,0 +1,6 @@
+{
+  "name": "چک‌یار (Chek-yar)",
+  "description": "اپلیکیشن مدیریت مالی شخصی برای پیگیری وام‌ها، اقساط بانکی و چک‌های تاریخ‌دار با تقویم شمسی",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

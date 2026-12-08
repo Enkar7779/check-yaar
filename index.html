@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>چک‌یار (Chek-yar) — مدیریت هوشمند چک‌ها و اقساط</title>
+    <meta
+      name="description"
+      content="اپلیکیشن مدیریت مالی شخصی برای پیگیری وام‌ها، اقساط بانکی و چک‌های تاریخ‌دار با تقویم شمسی"
+    />
+    <meta property="og:title" content="چک‌یار (Chek-yar)" />
+    <meta
+      property="og:description"
+      content="مدیریت هوشمند چک‌های دریافتی و پرداختی، وام‌ها و یادآوری سررسیدها با تقویم شمسی"
+    />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#1A2530" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/jalaali-js/dist/jalaali.min.js"></script>
+  </head>
+  <body>
+    <!-- Compact Top Bar -->
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand-wrap">
+          <span class="brand-logo" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="5" width="20" height="14" rx="3" />
+              <path d="M2 10h20" />
+              <path d="M7 15h4" />
+            </svg>
+          </span>
+          <span class="brand-title">چک‌یار</span>
+        </div>
+
+        <div class="header-meta">
+          <span id="header-today-date" class="header-date tabular-nums"></span>
+          <button
+            id="btn-header-alerts"
+            type="button"
+            class="icon-action-btn"
+            aria-label="مشاهده یادآورهای پیش‌رو"
+          >
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+              <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+            </svg>
+            <span id="header-alert-badge" class="alert-count-text tabular-nums hidden">۰</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="app-main">
+      <!-- ==================== 1. DASHBOARD SCREEN ==================== -->
+      <section id="tab-dashboard" class="tab-screen active" aria-label="داشبورد">
+        <div class="dashboard-grid">
+          <div>
+            <div class="debt-hero-card">
+              <p class="debt-hero-kicker">جمع کل بدهی‌های فعال</p>
+              <div class="debt-hero-amount tabular-nums">
+                <span id="dash-total-debt">۰</span>
+                <span class="currency-unit">تومان</span>
+              </div>
+
+              <div class="debt-breakdown">
+                <div>
+                  <span class="breakdown-item-label">مانده اقساط وام‌ها</span>
+                  <span id="dash-loans-debt" class="breakdown-item-val tabular-nums">۰ تومان</span>
+                </div>
+                <div>
+                  <span class="breakdown-item-label">چک‌های پرداختی در جریان</span>
+                  <span id="dash-checks-debt" class="breakdown-item-val tabular-nums">۰ تومان</span>
+                </div>
+              </div>
+
+              <div class="receivable-strip">
+                <span>چک‌های دریافتی در انتظار وصول</span>
+                <strong id="dash-receivables" class="tabular-nums">۰ تومان</strong>
+              </div>
+            </div>
+
+            <div class="quick-stats-row">
+              <div class="mini-stat-card">
+                <span class="mini-stat-label">وام‌های فعال</span>
+                <span id="dash-active-loans-count" class="mini-stat-value tabular-nums">۰</span>
+              </div>
+              <div class="mini-stat-card">
+                <span class="mini-stat-label">چک‌های در انتظار</span>
+                <span id="dash-pending-checks-count" class="mini-stat-value tabular-nums">۰</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-header">
+              <h2 class="section-title">سررسیدهای ۷ روز آینده</h2>
+              <span id="dash-alerts-count" class="section-subtitle tabular-nums"></span>
+            </div>
+
+            <div id="dash-alerts-container"></div>
+          </div>
+        </div>
+
+        <div id="ad-banner">تبلیغات</div>
+      </section>
+
+      <!-- ==================== 2. CHECKS SCREEN ==================== -->
+      <section id="tab-checks" class="tab-screen" aria-label="چک‌ها">
+        <div class="section-header">
+          <h2 class="section-title">مدیریت چک‌ها</h2>
+          <span id="checks-summary-meta" class="section-subtitle tabular-nums"></span>
+        </div>
+
+        <div class="segmented-control" role="tablist" aria-label="فیلتر نوع چک">
+          <button type="button" class="seg-btn active" data-check-filter="all">همه</button>
+          <button type="button" class="seg-btn" data-check-filter="paid">پرداختی</button>
+          <button type="button" class="seg-btn" data-check-filter="received">دریافتی</button>
+        </div>
+
+        <div id="checks-list-container" class="cards-grid"></div>
+      </section>
+
+      <!-- ==================== 3. LOANS SCREEN ==================== -->
+      <section id="tab-loans" class="tab-screen" aria-label="اقساط و وام‌ها">
+        <div class="section-header">
+          <h2 class="section-title">وام‌ها و اقساط</h2>
+          <span id="loans-summary-meta" class="section-subtitle tabular-nums"></span>
+        </div>
+
+        <div id="loans-list-container" class="cards-grid"></div>
+      </section>
+
+      <!-- ==================== 4. SETTINGS SCREEN ==================== -->
+      <section id="tab-settings" class="tab-screen" aria-label="تنظیمات">
+        <div class="section-header">
+          <h2 class="section-title">تنظیمات و پشتیبان‌گیری</h2>
+        </div>
+
+        <div class="settings-group">
+          <!-- Premium / Quota Card -->
+          <div id="settings-premium-card" class="premium-card">
+            <h3 id="premium-card-title" class="premium-title">نسخه رایگان چک‌یار</h3>
+            <p id="premium-card-desc" class="premium-desc tabular-nums"></p>
+            <button id="btn-settings-upgrade" type="button" class="btn btn-teal">
+              خرید نسخه پریمیوم
+            </button>
+          </div>
+
+          <!-- Notifications Card -->
+          <div class="card">
+            <div class="section-header">
+              <h3 class="section-title">یادآورها و اعلان‌ها</h3>
+            </div>
+            <div>
+              <div class="setting-row">
+                <div>
+                  <span class="setting-label">یادآوری سررسید چک‌ها و اقساط</span>
+                  <span class="setting-desc">نمایش هشدار موارد نزدیک به سررسید در داشبورد</span>
+                </div>
+                <label class="switch" aria-label="فعال‌سازی یادآوری سررسید">
+                  <input id="toggle-notifications" type="checkbox" />
+                  <span class="switch-track"><span class="switch-thumb"></span></span>
+                </label>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <span class="setting-label">یادآوری ۳ روز قبل از سررسید</span>
+                  <span class="setting-desc">اعلان پیش‌هنگام برای آماده‌سازی موجودی حساب</span>
+                </div>
+                <label class="switch" aria-label="یادآوری ۳ روز قبل از سررسید">
+                  <input id="toggle-remind-3days" type="checkbox" />
+                  <span class="switch-track"><span class="switch-thumb"></span></span>
+                </label>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <span class="setting-label">یادآوری در روز سررسید</span>
+                  <span class="setting-desc">تاکید بر چک‌ها و اقساط با سررسید امروز</span>
+                </div>
+                <label class="switch" aria-label="یادآوری در روز سررسید">
+                  <input id="toggle-remind-dueday" type="checkbox" />
+                  <span class="switch-track"><span class="switch-thumb"></span></span>
+                </label>
+              </div>
+            </div>
+            <div style="margin-top: 14px">
+              <button id="btn-test-reminder" type="button" class="btn btn-outline btn-full">
+                آزمایش یادآور اعلان
+              </button>
+            </div>
+          </div>
+
+          <!-- Export / Import Backup Card -->
+          <div class="card">
+            <div class="section-header">
+              <h3 class="section-title">پشتیبان‌گیری و انتقال اطلاعات</h3>
+            </div>
+            <p class="section-desc" style="margin: 0 0 14px">
+              تمامی اطلاعات شما به‌صورت آفلاین روی دستگاه ذخیره می‌شود. می‌توانید فایل پشتیبان JSON تهیه یا بازیابی کنید.
+            </p>
+            <div class="settings-actions-grid">
+              <button id="btn-export-json" type="button" class="btn btn-primary">
+                خروجی پشتیبان (JSON)
+              </button>
+              <button id="btn-import-json" type="button" class="btn btn-outline">
+                بازیابی فایل پشتیبان
+              </button>
+            </div>
+            <input id="input-import-file" type="file" accept=".json,application/json" class="hidden" />
+          </div>
+
+          <!-- Reset Data Card -->
+          <div class="card">
+            <div class="section-header">
+              <h3 class="section-title">مدیریت داده‌ها</h3>
+            </div>
+            <button id="btn-request-reset" type="button" class="btn btn-danger-outline btn-full">
+              پاک کردن تمام اطلاعات
+            </button>
+            <div id="reset-confirm-box" class="inline-confirm-box hidden">
+              <span class="inline-confirm-text">آیا از حذف کامل تمام چک‌ها و وام‌ها مطمئن هستید؟</span>
+              <div class="inline-confirm-actions">
+                <button id="btn-confirm-reset" type="button" class="btn btn-danger-outline" style="flex:1">بله، حذف شود</button>
+                <button id="btn-cancel-reset" type="button" class="btn btn-outline" style="flex:1">انصراف</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Action Button -->
+    <button id="fab-add" type="button" class="fab" aria-label="افزودن مورد جدید">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+    </button>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav" aria-label="ناوبری اصلی">
+      <div class="bottom-nav-inner">
+        <button type="button" class="nav-tab active" data-nav="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z" />
+          </svg>
+          <span>داشبورد</span>
+        </button>
+
+        <button type="button" class="nav-tab" data-nav="checks">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="5" width="20" height="14" rx="2" />
+            <path d="M2 10h20" />
+            <path d="M6 15h5" />
+          </svg>
+          <span>چک‌ها</span>
+        </button>
+
+        <button type="button" class="nav-tab" data-nav="loans">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19h16" />
+            <path d="M4 15h16" />
+            <path d="M7 11h10" />
+            <path d="M9 7h6" />
+          </svg>
+          <span>اقساط</span>
+        </button>
+
+        <button type="button" class="nav-tab" data-nav="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span>تنظیمات</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ==================== MODAL 1: QUICK ADD CHOOSER ==================== -->
+    <div id="modal-chooser" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="chooser-title">
+      <div class="sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <h3 id="chooser-title" class="sheet-title">ثبت مورد جدید</h3>
+          <button type="button" class="sheet-close-btn" data-close-modal="modal-chooser" aria-label="بستن">✕</button>
+        </div>
+        <div class="sheet-body">
+          <div class="chooser-list">
+            <button id="btn-choose-check" type="button" class="chooser-card">
+              <span class="chooser-icon check" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="5" width="20" height="14" rx="2" />
+                  <path d="M2 10h20" />
+                </svg>
+              </span>
+              <div>
+                <div class="item-title">ثبت چک جدید</div>
+                <div class="item-meta-line">چک پرداختی یا دریافتی با تاریخ سررسید شمسی</div>
+              </div>
+            </button>
+
+            <button id="btn-choose-loan" type="button" class="chooser-card">
+              <span class="chooser-icon loan" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 21h18" />
+                  <path d="M5 21V7l7-4 7 4v14" />
+                  <path d="M9 21v-6h6v6" />
+                </svg>
+              </span>
+              <div>
+                <div class="item-title">ثبت وام و اقساط</div>
+                <div class="item-meta-line">زمان‌بندی خودکار اقساط ماهانه و پیگیری پرداخت</div>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 2: ADD CHECK FORM ==================== -->
+    <div id="modal-add-check" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="add-check-title">
+      <div class="sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <h3 id="add-check-title" class="sheet-title">افزودن چک جدید</h3>
+          <button type="button" class="sheet-close-btn" data-close-modal="modal-add-check" aria-label="بستن">✕</button>
+        </div>
+        <div class="sheet-body">
+          <form id="form-add-check" class="form-stack" novalidate>
+            <div class="field-group">
+              <span class="field-label">نوع چک</span>
+              <div class="segmented-control two-col" style="margin-bottom: 0">
+                <button type="button" class="seg-btn active" data-check-type-opt="paid">پرداختی (بدهی)</button>
+                <button type="button" class="seg-btn" data-check-type-opt="received">دریافتی (طلب)</button>
+              </div>
+              <input id="check-type-input" type="hidden" value="paid" />
+            </div>
+
+            <div class="field-group">
+              <label for="check-title" class="field-label">عنوان چک</label>
+              <input id="check-title" class="field-input" type="text" placeholder="مثلاً چک اجاره مغازه" required />
+            </div>
+
+            <div class="form-row-2">
+              <div class="field-group">
+                <label for="check-bank" class="field-label">نام بانک</label>
+                <input id="check-bank" class="field-input" type="text" placeholder="مثلاً ملت" required />
+              </div>
+              <div class="field-group">
+                <label for="check-amount" class="field-label">مبلغ (تومان)</label>
+                <input
+                  id="check-amount"
+                  class="field-input tabular-nums"
+                  type="text"
+                  inputmode="numeric"
+                  placeholder="مثلاً ۲۵,۰۰۰,۰۰۰"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label">تاریخ سررسید (شمسی)</label>
+              <button id="check-date-trigger" type="button" class="date-trigger-btn">
+                <span id="check-date-display" class="tabular-nums">انتخاب تاریخ سررسید</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="4" width="18" height="18" rx="2" />
+                  <path d="M16 2v4M8 2v4M3 10h18" />
+                </svg>
+              </button>
+              <input id="check-due-date" type="hidden" />
+            </div>
+
+            <div id="check-form-error" class="form-error hidden"></div>
+
+            <button type="submit" class="btn btn-primary btn-full">ذخیره چک</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 3: ADD LOAN FORM ==================== -->
+    <div id="modal-add-loan" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="add-loan-title">
+      <div class="sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <h3 id="add-loan-title" class="sheet-title">افزودن وام جدید</h3>
+          <button type="button" class="sheet-close-btn" data-close-modal="modal-add-loan" aria-label="بستن">✕</button>
+        </div>
+        <div class="sheet-body">
+          <form id="form-add-loan" class="form-stack" novalidate>
+            <div class="field-group">
+              <label for="loan-title" class="field-label">عنوان وام</label>
+              <input id="loan-title" class="field-input" type="text" placeholder="مثلاً وام مسکن یا وام خودرو" required />
+            </div>
+
+            <div class="field-group">
+              <label for="loan-bank" class="field-label">نام بانک</label>
+              <input id="loan-bank" class="field-input" type="text" placeholder="مثلاً بانک مسکن" required />
+            </div>
+
+            <div class="form-row-2">
+              <div class="field-group">
+                <label for="loan-total-amount" class="field-label">مبلغ کل وام (تومان)</label>
+                <input
+                  id="loan-total-amount"
+                  class="field-input tabular-nums"
+                  type="text"
+                  inputmode="numeric"
+                  placeholder="مثلاً ۲۰۰,۰۰۰,۰۰۰"
+                  required
+                />
+              </div>
+
+              <div class="field-group">
+                <label for="loan-installments-count" class="field-label">تعداد اقساط (ماه)</label>
+                <input
+                  id="loan-installments-count"
+                  class="field-input tabular-nums"
+                  type="text"
+                  inputmode="numeric"
+                  placeholder="مثلاً ۳۶"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field-group">
+                <label for="loan-installment-amount" class="field-label">مبلغ هر قسط (تومان)</label>
+                <input
+                  id="loan-installment-amount"
+                  class="field-input tabular-nums"
+                  type="text"
+                  inputmode="numeric"
+                  placeholder="مثلاً ۶,۵۰۰,۰۰۰"
+                  required
+                />
+              </div>
+
+              <div class="field-group">
+                <label for="loan-due-day" class="field-label">روز سررسید ماهانه</label>
+                <select id="loan-due-day" class="field-select tabular-nums"></select>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field-group">
+                <label for="loan-start-month" class="field-label">ماه شروع اولین قسط</label>
+                <select id="loan-start-month" class="field-select"></select>
+              </div>
+              <div class="field-group">
+                <label for="loan-start-year" class="field-label">سال شروع</label>
+                <select id="loan-start-year" class="field-select tabular-nums"></select>
+              </div>
+            </div>
+
+            <div id="loan-form-error" class="form-error hidden"></div>
+
+            <button type="submit" class="btn btn-primary btn-full">ذخیره وام و ایجاد اقساط</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 4: CUSTOM PERSIAN JALALI DATE PICKER ==================== -->
+    <div id="modal-jalali-picker" class="modal-backdrop center-desktop" role="dialog" aria-modal="true" aria-labelledby="jalali-picker-title">
+      <div class="sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <h3 id="jalali-picker-title" class="sheet-title">انتخاب تاریخ شمسی</h3>
+          <button type="button" class="sheet-close-btn" data-close-modal="modal-jalali-picker" aria-label="بستن">✕</button>
+        </div>
+        <div class="sheet-body">
+          <div class="jalali-picker-controls">
+            <button id="jalali-prev-month" type="button" class="jalali-nav-btn" aria-label="ماه قبل">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <path d="m9 18 6-6-6-6" />
+              </svg>
+            </button>
+            <div class="jalali-selects">
+              <select id="jalali-month-select" class="field-select" aria-label="انتخاب ماه شمسی"></select>
+              <select id="jalali-year-select" class="field-select tabular-nums" aria-label="انتخاب سال شمسی"></select>
+            </div>
+            <button id="jalali-next-month" type="button" class="jalali-nav-btn" aria-label="ماه بعد">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="jalali-weekdays">
+            <span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span>
+          </div>
+
+          <div id="jalali-days-grid" class="jalali-days-grid"></div>
+
+          <div class="jalali-footer">
+            <button id="jalali-pick-today" type="button" class="btn btn-outline">برو به امروز</button>
+            <span id="jalali-selected-preview" class="section-subtitle tabular-nums"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 5: LOAN DETAIL VIEW ==================== -->
+    <div id="modal-loan-detail" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="loan-detail-title">
+      <div class="sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <h3 id="loan-detail-title" class="sheet-title">جزئیات وام</h3>
+          <button type="button" class="sheet-close-btn" data-close-modal="modal-loan-detail" aria-label="بستن">✕</button>
+        </div>
+        <div id="loan-detail-body" class="sheet-body"></div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 6: CHECK DETAIL VIEW ==================== -->
+    <div id="modal-check-detail" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="check-detail-title">
+      <div class="sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <h3 id="check-detail-title" class="sheet-title">جزئیات چک</h3>
+          <button type="button" class="sheet-close-btn" data-close-modal="modal-check-detail" aria-label="بستن">✕</button>
+        </div>
+        <div id="check-detail-body" class="sheet-body"></div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 7: FREE VERSION LIMIT MODAL ==================== -->
+    <div id="modal-limit" class="modal-backdrop center-desktop" role="dialog" aria-modal="true" aria-labelledby="limit-modal-title">
+      <div class="sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <h3 id="limit-modal-title" class="sheet-title">محدودیت نسخه رایگان</h3>
+          <button type="button" class="sheet-close-btn" data-close-modal="modal-limit" aria-label="بستن">✕</button>
+        </div>
+        <div class="sheet-body">
+          <p style="margin: 0 0 18px; font-size: 0.94rem; line-height: 1.8; color: var(--navy)">
+            شما به محدودیت نسخه رایگان رسیده‌اید. برای اضافه کردن بیشتر، یک تبلیغ ببینید یا نسخه پریمیوم بخرید.
+          </p>
+          <div class="form-stack">
+            <button id="btn-limit-watch-ad" type="button" class="btn btn-outline btn-full">
+              تماشای تبلیغ
+            </button>
+            <button id="btn-limit-buy-premium" type="button" class="btn btn-teal btn-full">
+              خرید نسخه پریمیوم
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="app-toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- Scripts -->
+    <script defer src="./hooks.js"></script>
+    <script defer src="./date-utils.js"></script>
+    <script defer src="./database.js"></script>
+    <script defer src="./app.js"></script>
+  </body>
+</html>
